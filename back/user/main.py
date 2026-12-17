@@ -6,7 +6,8 @@ from fastapi.responses import JSONResponse
 
 from .db import Base, get_engine
 from . import models  # Register ORM tables before create_all.
-from .router import router
+from .router import auth_router, profile_router
+from .security import InvalidTokenError, invalid_token
 
 
 @asynccontextmanager
@@ -16,7 +17,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="여행지 추천 챗봇 사용자 API", lifespan=lifespan)
-app.include_router(router)
+app.include_router(auth_router)
+app.include_router(profile_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -25,6 +27,11 @@ def validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
         status_code=422,
         content={"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요."},
     )
+
+
+@app.exception_handler(InvalidTokenError)
+def authentication_error(_: Request, __: InvalidTokenError) -> JSONResponse:
+    return invalid_token()
 
 
 @app.get("/api/health", tags=["health"])

@@ -12,13 +12,14 @@ from .config import access_token_minutes
 from .db import get_session
 from .models import AuthSession, User
 from .schemas import LoginRequest, RegisterRequest, TokenResponse, UserResponse
-from .security import create_access_token
+from .security import create_access_token, get_current_user
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
+auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
+profile_router = APIRouter(prefix="/api/users", tags=["users"])
 password_hash = PasswordHash.recommended()
 
 
-@router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@auth_router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def signup(data: RegisterRequest, session: Session = Depends(get_session)) -> User | JSONResponse:
     username_key = data.username.casefold()
     if session.scalar(select(User.id).where(User.username_key == username_key)) is not None:
@@ -45,7 +46,7 @@ def signup(data: RegisterRequest, session: Session = Depends(get_session)) -> Us
     return user
 
 
-@router.post("/login", response_model=TokenResponse)
+@auth_router.post("/login", response_model=TokenResponse)
 def login(data: LoginRequest, session: Session = Depends(get_session)) -> TokenResponse | JSONResponse:
     user = session.scalar(select(User).where(User.username_key == data.username.casefold()))
     if user is None or not password_hash.verify(data.password, user.password_hash):
@@ -68,3 +69,8 @@ def login(data: LoginRequest, session: Session = Depends(get_session)) -> TokenR
     )
     session.commit()
     return TokenResponse(access_token=token)
+
+
+@profile_router.get("/me", response_model=UserResponse)
+def me(user: User = Depends(get_current_user)) -> User:
+    return user
