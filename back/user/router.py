@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import JSONResponse
 from pwdlib import PasswordHash
 from sqlalchemy import select
@@ -12,7 +12,7 @@ from .config import access_token_minutes
 from .db import get_session
 from .models import AuthSession, User
 from .schemas import LoginRequest, RegisterRequest, TokenResponse, UserResponse
-from .security import create_access_token, get_current_user
+from .security import AuthContext, create_access_token, get_current_user, require_auth
 
 auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
 profile_router = APIRouter(prefix="/api/users", tags=["users"])
@@ -74,3 +74,13 @@ def login(data: LoginRequest, session: Session = Depends(get_session)) -> TokenR
 @profile_router.get("/me", response_model=UserResponse)
 def me(user: User = Depends(get_current_user)) -> User:
     return user
+
+
+@auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    context: AuthContext = Depends(require_auth),
+    session: Session = Depends(get_session),
+) -> Response:
+    context.auth_session.revoked_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
