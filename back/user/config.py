@@ -13,3 +13,17 @@ def database_url() -> str:
     if not value:
         raise RuntimeError("DATABASE_URL 환경 변수를 설정해 주세요.")
     return value
+
+
+def jwt_secret() -> str:
+    value = os.getenv("JWT_SECRET_KEY", "")
+    if len(value) < 32:
+        raise RuntimeError("JWT_SECRET_KEY는 32자 이상으로 설정해 주세요.")
+    return value
+
+
+def access_token_minutes() -> int:
+    value = int(os.getenv("ACCESS_TOKEN_MINUTES", "60"))
+    if value < 1:
+        raise RuntimeError("ACCESS_TOKEN_MINUTES는 1 이상이어야 합니다.")
+    return value
