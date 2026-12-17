@@ -21,6 +21,7 @@ class AuthContext:
 
 
 def create_access_token(user_id: int, jti: str, expires_at: datetime) -> str:
+    # sub에는 바뀔 수 있는 닉네임 대신 내부 사용자 ID를 넣습니다.
     return jwt.encode(
         {
             "sub": str(user_id),
@@ -47,6 +48,7 @@ def require_auth(
 ) -> AuthContext:
     if credentials is None:
         raise InvalidTokenError
+    # 서명·만료·필수 claim을 먼저 확인합니다.
     try:
         claims = jwt.decode(
             credentials.credentials,
@@ -61,6 +63,7 @@ def require_auth(
     except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
         raise InvalidTokenError from exc
 
+    # 서명이 유효해도 로그아웃했거나 DB에 없는 세션이면 접근을 거부합니다.
     auth_session = session.get(AuthSession, jti)
     if (
         auth_session is None
@@ -81,4 +84,5 @@ class InvalidTokenError(Exception):
 
 
 def get_current_user(context: AuthContext = Depends(require_auth)) -> User:
+    # 챗봇 라우터도 이 의존성을 사용해 인증된 사용자의 닉네임을 가져올 수 있습니다.
     return context.user

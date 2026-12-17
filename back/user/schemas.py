@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 
 
 def normalize_username(value: str) -> str:
+    # 같은 글자의 다른 유니코드 표현이 별도 닉네임으로 저장되지 않게 맞춥니다.
     username = unicodedata.normalize("NFC", value.strip())
     if not 2 <= len(username) <= 20 or not all(
         char.isalnum() or char == "_" for char in username

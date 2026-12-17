@@ -21,6 +21,7 @@ password_hash = PasswordHash.recommended()
 
 @auth_router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def signup(data: RegisterRequest, session: Session = Depends(get_session)) -> User | JSONResponse:
+    # 표시용 닉네임은 보존하고 중복·로그인 비교에는 대소문자를 무시한 키를 사용합니다.
     username_key = data.username.casefold()
     if session.scalar(select(User.id).where(User.username_key == username_key)) is not None:
         return JSONResponse(
@@ -37,6 +38,7 @@ def signup(data: RegisterRequest, session: Session = Depends(get_session)) -> Us
     try:
         session.commit()
     except IntegrityError:
+        # 동시 가입 요청이 사전 조회를 통과해도 DB의 UNIQUE 제약으로 중복을 막습니다.
         session.rollback()
         return JSONResponse(
             status_code=409,
@@ -58,6 +60,7 @@ def login(data: LoginRequest, session: Session = Depends(get_session)) -> TokenR
 
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=access_token_minutes())
+    # 토큰의 고유 ID를 DB 세션과 연결해 로그아웃 시 이 토큰만 폐기합니다.
     jti = str(uuid4())
     token = create_access_token(user.id, jti, expires_at)
     session.add(
@@ -81,6 +84,7 @@ def logout(
     context: AuthContext = Depends(require_auth),
     session: Session = Depends(get_session),
 ) -> Response:
+    # JWT 서명은 그대로여도 서버에서 세션을 폐기하면 즉시 재사용을 막을 수 있습니다.
     context.auth_session.revoked_at = datetime.now(timezone.utc).replace(tzinfo=None)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

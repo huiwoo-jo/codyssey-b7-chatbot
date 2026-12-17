@@ -19,5 +19,6 @@ def get_engine() -> Engine:
 
 
 def get_session() -> Generator[Session]:
+    # 요청 단위로 DB 세션을 열고 응답 후 자동으로 닫습니다.
     with Session(get_engine()) as session:
         yield session
