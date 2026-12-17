@@ -5,11 +5,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from .config import frontend_origin
-from .db import Base, get_engine
-from . import models  # Register ORM tables before create_all.
-from .router import auth_router, profile_router
-from .security import InvalidTokenError, invalid_token
+from .user.config import frontend_origin
+from .user.db import Base, get_engine
+from .user import models  # Register ORM tables before create_all.
+from .user.router import auth_router, profile_router
+from .user.security import InvalidTokenError, invalid_token
 
 
 @asynccontextmanager
@@ -18,7 +18,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="여행지 추천 챗봇 사용자 API", lifespan=lifespan)
+app = FastAPI(title="여행지 추천 챗봇 API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[frontend_origin()],

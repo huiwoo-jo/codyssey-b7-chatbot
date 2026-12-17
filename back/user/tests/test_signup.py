@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from pwdlib import PasswordHash
 
-from user.db import get_engine
-from user.models import User
+from back.user.db import get_engine
+from back.user.models import User
 
 
 def test_signup_stores_a_hashed_password_and_korean_username(client):

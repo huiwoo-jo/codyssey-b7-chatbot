@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from user.config import database_url
-from user.db import get_engine
-from user.main import app
+from back.user.config import database_url
+from back.user.db import get_engine
+from back.main import app
 
 
 @pytest.fixture

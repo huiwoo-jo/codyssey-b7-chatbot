@@ -2,8 +2,8 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from user.db import get_engine
-from user.models import AuthSession
+from back.user.db import get_engine
+from back.user.models import AuthSession
 
 
 def test_login_returns_jwt_and_creates_active_session(client):
