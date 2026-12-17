@@ -23,7 +23,11 @@ def jwt_secret() -> str:
 
 
 def access_token_minutes() -> int:
-    value = int(os.getenv("ACCESS_TOKEN_MINUTES", "60"))
+    value = int(os.getenv("ACCESS_TOKEN_MINUTES") or "60")
     if value < 1:
         raise RuntimeError("ACCESS_TOKEN_MINUTES는 1 이상이어야 합니다.")
     return value
+
+
+def frontend_origin() -> str:
+    return (os.getenv("FRONTEND_ORIGIN") or "http://localhost:3000").rstrip("/")
