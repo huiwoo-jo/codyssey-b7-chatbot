@@ -9,6 +9,7 @@ from .user.config import frontend_origin
 from .user.db import Base, get_engine
 # create_all이 테이블을 찾도록 ORM 모델을 먼저 불러옵니다.
 from .user import models
+from .database import models as database_models
 from .user.router import auth_router, profile_router
 from .user.security import InvalidTokenError, invalid_token
 
