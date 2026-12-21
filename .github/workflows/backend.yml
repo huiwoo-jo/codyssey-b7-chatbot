@@ -1,0 +1,69 @@
+name: Backend CI and deploy
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "back/**"
+      - ".github/workflows/backend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "back/main.py"
+      - "back/user/**"
+      - "back/database/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+      - name: Run backend tests
+        shell: bash
+        run: |
+          if [[ ! -f back/user/requirements-dev.txt ]]; then
+            echo "Backend code has not been merged into main yet."
+            exit 0
+          fi
+          python -m pip install -r back/user/requirements-dev.txt
+          python -m pytest -q back
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: waymate-backend-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Require merged backend code
+        shell: bash
+        run: test -f back/main.py && test -f back/deploy/deploy.sh
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          role-to-assume: arn:aws:iam::593629602996:role/WayMateGitHubMainDeploy
+          role-session-name: waymate-${{ github.run_id }}
+          aws-region: ap-southeast-2
+      - name: Deploy and verify
+        env:
+          WAYMATE_INSTANCE_ID: i-0107b4f1d8d127d6a
+          WAYMATE_PUBLIC_URL: https://codysseywaymate.duckdns.org
+        run: python back/deploy/trigger.py
