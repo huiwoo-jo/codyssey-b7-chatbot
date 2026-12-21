@@ -41,9 +41,16 @@ erDiagram
 | `regions` | `id` PK, `region_code` UNIQUE, `name`, `province`, `level`, `parent_id` FK NULL, `image_url`, `is_active` | 허용된 국내 추천 지역 목록. 시·군·구를 기본 단위로 두고, 서울의 세부 단위는 팀 결정 후 입력한다. AI가 목록 밖의 지역을 만들지 못하게 `region_id`로 검증한다. |
 | `region_tags` | `region_id` FK, `tag_code`, `weight` | 휴양·미식 등 규칙 점수에 쓰는 지역 특성. `(region_id, tag_code)` PK. 점수 공식 자체는 코드에서 관리한다. |
 | `candidate_scores` | `id` PK, `chat_session_id` FK, `region_id` FK, `attempt_no`, `score`, `matched_json`, `unmet_json`, `scored_at` | 평가한 후보와 근거를 기록한다. `(chat_session_id, attempt_no, region_id)` UNIQUE. 기준점과 후보 개수를 바꾸어도 실제 점수 분포를 비교할 수 있다. |
-| `recommendations` | `id` PK, `chat_session_id` FK, `region_id` FK, `display_rank`, `score`, `is_fallback`, `unmet_json`, `reason`, `taste_note`, `created_at` | 사용자에게 보여 준 카드. `(chat_session_id, display_rank)`와 `(chat_session_id, region_id)` UNIQUE. 기준 미달 후보를 채웠다면 `is_fallback=true`와 불충족 조건을 저장한다. |
+| `recommendations` | `id` PK, `chat_session_id` FK, `region_id` FK, `display_rank`, `score`, `is_fallback`, `image_url`, `unmet_json`, `reason`, `taste_note`, `created_at` | 사용자에게 보여 준 카드. `(chat_session_id, display_rank)`와 `(chat_session_id, region_id)` UNIQUE. 기준 미달 후보를 채웠다면 `is_fallback=true`와 불충족 조건을 저장한다. |
 | `chat_selections` | `chat_session_id` PK/FK, `recommendation_id` FK, `final_card_json`, `selected_at` | 상담당 최종 선택 최대 1개. 복합 외래 키가 같은 상담의 추천 카드만 선택하도록 검증한다. 선택 후 상담은 `completed`가 되며 변경을 막는다. |
 | `error_logs` | `id` PK, `request_id`, `user_id` FK NULL, `chat_session_id` FK NULL, `code`, `stage`, `detail`, `created_at` | AI·DB·입력 오류를 문의 번호로 찾는다. 상세 내용은 비밀 값과 개인 정보를 제거한 뒤 기록한다. 요청 수신·처리 시간 등 일반 운영 로그는 서버의 구조화 로그로 남긴다. |
+
+## 추천 카드 이미지
+
+- AI가 만든 **이미지 파일 자체**는 DB의 BLOB 대신 정적 파일 저장소나 객체 저장소에 보관하고, DB에는 접근 가능한 이미지 주소를 저장한다.
+- 지역별 이미지를 미리 생성해 재사용하면 `regions.image_url`을 사용한다. 추천이 확정될 때 그 값을 `recommendations.image_url`에 복사해 당시 카드를 보존한다. 상담별로 새 이미지를 생성하면 생성된 이미지 주소를 추천 행에 저장한다.
+- `chat_messages.payload_json`과 `chat_selections.final_card_json`의 카드 스냅샷에도 해당 이미지 주소를 포함한다. 임시로 발급된 만료형 URL은 저장하지 않는다.
+- 이미지를 실시간 생성할지는 추천 응답 시간과 비용을 측정한 뒤 결정한다. 시연용 첫 버전은 지역별 이미지를 미리 생성하는 구성이 간단하다.
 
 ## 저장 흐름과 무결성
 

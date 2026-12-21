@@ -136,6 +136,8 @@ class Recommendation(Base):
     display_rank: Mapped[int] = mapped_column(SmallInteger)
     score: Mapped[int] = mapped_column(Integer)
     is_fallback: Mapped[bool] = mapped_column(Boolean, default=False)
+    # 카드 생성 당시의 이미지 주소를 보존해 나중에 열어도 같은 그림을 보여 줍니다.
+    image_url: Mapped[str | None] = mapped_column(String(500))
     unmet_json: Mapped[list[str]] = mapped_column(JSON)
     reason: Mapped[str] = mapped_column(Text)
     taste_note: Mapped[str | None] = mapped_column(Text)
