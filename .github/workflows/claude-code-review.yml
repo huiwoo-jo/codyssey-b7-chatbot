@@ -1,0 +1,31 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          # claude setup-token 으로 발급한 토큰(Claude 구독) 또는 ANTHROPIC_API_KEY 중 하나를 시크릿으로 등록
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            이 레포의 .claude/ 규칙(코딩 규칙, API 계약, AI 사용 규정)을 기준으로 이 PR을 리뷰해줘.
+            버그, 보안 문제, 규칙 위반 가능성 위주로 짚고 간결하게 작성해.
+            리뷰 결과는 반드시 gh pr comment로 PR에 코멘트를 남겨라. 문제가 없으면 "문제 없음"이라고 짧게 남겨라.
+          claude_args: |
+            --allowed-tools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"

@@ -1,14 +1,55 @@
 @import "tailwindcss";
 
+/*
+ * 디자인 토큰. UI 디자인 v2/v3 PDF의 값을 따른다.
+ * 색은 블루 한 가지만 포인트로 쓰고 나머지는 무채색이다.
+ * 값을 바꿀 때는 이 파일만 고친다. 컴포넌트에는 색 값을 직접 쓰지 않는다.
+ */
 @theme {
+  /* 색: 기본 */
   --color-background: #ffffff;
   --color-foreground: #14181b;
+  --color-muted: #5b6670;
+  --color-subtle: #9aa5ad;
+  --color-line: #e3e8ec;
+  --color-surface: #f4f6f8;
+  --color-surface-strong: #e9edf0;
+
+  /* 색: 포인트 */
   --color-primary: #0077c8;
-  --font-sans: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  --color-primary-soft: #e6f2fa;
+  --color-accent: #3dbbff;
+
+  /* 색: 상태 */
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdebe9;
+  --color-warning: #7a5600;
+  --color-warning-soft: #fff1cf;
+
+  /* 글꼴 */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Noto Sans KR",
+    sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+
+  /* 모서리 */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-bubble: 14px;
+  --radius-card: 16px;
+
+  /* 터치 영역 최소 높이(44px) */
+  --spacing-touch: 2.75rem;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
