@@ -17,6 +17,8 @@ from .security import AuthContext, create_access_token, get_current_user, requir
 auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
 profile_router = APIRouter(prefix="/api/users", tags=["users"])
 password_hash = PasswordHash.recommended()
+# 존재하지 않는 닉네임이어도 검증을 한 번 수행해, 사용자 존재 여부가 응답 시간 차이로 드러나지 않게 합니다.
+_dummy_password_hash = password_hash.hash("dummy-password-for-timing-safety")
 
 
 @auth_router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -51,7 +53,9 @@ def signup(data: RegisterRequest, session: Session = Depends(get_session)) -> Us
 @auth_router.post("/login", response_model=TokenResponse)
 def login(data: LoginRequest, session: Session = Depends(get_session)) -> TokenResponse | JSONResponse:
     user = session.scalar(select(User).where(User.username_key == data.username.casefold()))
-    if user is None or not password_hash.verify(data.password, user.password_hash):
+    stored_hash = user.password_hash if user is not None else _dummy_password_hash
+    password_ok = password_hash.verify(data.password, stored_hash)
+    if user is None or not password_ok:
         return JSONResponse(
             status_code=401,
             content={"code": "INVALID_CREDENTIALS", "message": "닉네임 또는 비밀번호가 올바르지 않습니다."},

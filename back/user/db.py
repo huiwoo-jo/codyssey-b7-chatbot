@@ -14,7 +14,7 @@ class Base(DeclarativeBase):
 @lru_cache
 def get_engine() -> Engine:
     url = database_url()
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite:") else {}
     engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
     if engine.dialect.name == "sqlite":
         # SQLite는 외래 키 검증이 기본으로 꺼져 있으므로 연결마다 활성화합니다.
