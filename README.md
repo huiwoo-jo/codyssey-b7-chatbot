@@ -55,3 +55,5 @@ pnpm dev            # http://localhost:3000
 - 팀 역할과 개인별 작업 요약
 - 민감 정보 관리 방식 (`.env`, `.gitignore`, `.env.example`)
 - DB 확인 방법
+
+<!-- smoke-test-2: 토큰 재등록 후 Claude 리뷰 재확인, 머지 안 함 -->
