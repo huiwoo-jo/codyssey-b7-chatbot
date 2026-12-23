@@ -55,3 +55,5 @@ pnpm dev            # http://localhost:3000
 - 팀 역할과 개인별 작업 요약
 - 민감 정보 관리 방식 (`.env`, `.gitignore`, `.env.example`)
 - DB 확인 방법
+
+<!-- smoke-test: Claude 리뷰 워크플로 동작 확인용, 머지 안 함 -->
