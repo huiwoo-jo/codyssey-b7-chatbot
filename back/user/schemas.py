@@ -14,6 +14,12 @@ def normalize_username(value: str) -> str:
     return username
 
 
+def normalize_username_for_login(value: str) -> str:
+    # 로그인은 형식이 틀린 닉네임도 "사용자 없음"과 동일하게 401로 처리합니다.
+    # 여기서 형식을 검증해 422를 내보내면 닉네임 형식 유효성이 외부에 노출됩니다.
+    return unicodedata.normalize("NFC", value.strip())
+
+
 class RegisterRequest(BaseModel):
     username: str
     password: str = Field(min_length=8, max_length=128)
@@ -31,7 +37,7 @@ class LoginRequest(BaseModel):
     @field_validator("username")
     @classmethod
     def validate_username(cls, value: str) -> str:
-        return normalize_username(value)
+        return normalize_username_for_login(value)
 
 
 class UserResponse(BaseModel):
