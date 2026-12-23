@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Input } from "@/components/ui/Input";
@@ -9,15 +10,16 @@ import { Button } from "@/components/ui/Button";
 import { authRequest, getCurrentUser, setAccessToken } from "@/lib/auth";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [errors, setErrors] = useState<{ username?: string; password?: string }>({});
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // 로그인 처리
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(event.currentTarget);
     const username = String(data.get("username") ?? "").trim();
     const password = String(data.get("password") ?? "");
 
@@ -59,11 +61,8 @@ export default function LoginPage() {
         return;
       }
 
-      const user = await userResponse.json();
-
       setAccessToken(access_token);
-      setMessage(`${user.username}님, 로그인 인증에 성공했어요.`);
-      form.reset();
+      router.replace("/sessions");
     } catch {
       setMessage("로그인 요청을 완료하지 못했어요. 다시 시도해 주세요.");
     } finally {
