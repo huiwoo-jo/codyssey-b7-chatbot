@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Codyssey B7 Chatbot",
-  description: "Codyssey 도구과정 텀프로젝트 B7-1 웹 기반 AI 챗봇 서비스",
+  title: "WayMate",
+  description: "대화로 여행지를 추천받는 AI 챗봇 WayMate",
 };
 
 export default function RootLayout({
