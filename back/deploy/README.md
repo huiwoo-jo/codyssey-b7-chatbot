@@ -25,7 +25,9 @@ WayMate 백엔드는 GitHub Actions에서 테스트한 `main` 커밋만 AWS EC2�
 
 ## 인증과 배포 절차
 
-GitHub Actions는 OIDC로 AWS 역할의 임시 권한을 받는다. 영구 AWS 액세스 키를 GitHub Secret이나 저장소에 저장하지 않는다. 역할의 신뢰 정책은 이 저장소의 불변 ID와 `refs/heads/main`으로 제한한다. 역할 정책은 현재 EC2에 대한 `AWS-RunShellScript` 전송과 실행 결과 조회만 허용한다.
+GitHub Actions는 OIDC로 AWS 역할의 임시 권한을 받는다. 영구 AWS 액세스 키를 GitHub Secret이나 저장소에 저장하지 않는다. 역할의 신뢰 정책은 `refs/heads/main`으로 제한한다. 역할 정책은 현재 EC2에 대한 `AWS-RunShellScript` 전송과 실행 결과 조회만 허용한다.
+
+> **⚠️ AWS 콘솔 수동 반영 필요**: [`trust-policy.json`](iam/trust-policy.json)의 `sub` 조건을 저장소 slug 기준 표준 형식(`repo:huiwoo-jo/codyssey-b7-chatbot:ref:refs/heads/main`)으로 고쳤다. 이 레포 파일은 참고용 문서일 뿐이므로, 실제 AWS IAM 역할(`WayMateGitHubMainDeploy`)의 신뢰 정책도 AWS 콘솔/CLI에서 같은 값으로 **직접 갱신해야** 첫 배포 때 `AssumeRoleWithWebIdentity`가 성공한다. 레포 불변 ID로 제한하고 싶다면 `sub`에 끼워 넣지 말고 `token.actions.githubusercontent.com:repository_id`, `:repository_owner_id` 조건을 별도로 추가해야 한다.
 
 1. [backend.yml](../../.github/workflows/backend.yml)의 `test` 작업이 개발 의존성을 설치하고 `pytest -q back`을 실행한다.
 2. `deploy` 작업이 SSM Run Command로 [deploy.sh](deploy.sh)를 실행한다. 스크립트는 정확한 `main` 커밋 SHA의 공개 GitHub 소스 아카이브를 받는다.

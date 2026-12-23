@@ -10,7 +10,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:huiwoo-jo@84004687/codyssey-b7-chatbot@1499278039:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:huiwoo-jo/codyssey-b7-chatbot:ref:refs/heads/main"
         }
       }
     }
