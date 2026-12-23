@@ -22,6 +22,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           # claude setup-token 으로 발급한 토큰(Claude 구독) 또는 ANTHROPIC_API_KEY 중 하나를 시크릿으로 등록
+          show_full_output: true
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
             이 레포의 .claude/ 규칙(코딩 규칙, API 계약, AI 사용 규정)을 기준으로 이 PR을 리뷰해줘.
