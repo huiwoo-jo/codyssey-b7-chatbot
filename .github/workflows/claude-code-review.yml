@@ -21,6 +21,7 @@ jobs:
       - name: Run Claude Code Review
         uses: anthropics/claude-code-action@v1
         with:
+          show_full_output: true
           # claude setup-token 으로 발급한 토큰(Claude 구독) 또는 ANTHROPIC_API_KEY 중 하나를 시크릿으로 등록
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
