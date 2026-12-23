@@ -1,63 +1,122 @@
-import type { ReactNode } from "react";
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { cn } from "@/lib/cn";
+import { Button } from "./Button";
 import { Card } from "./Card";
 import { Chip } from "./Chip";
 
 export type RegionCardData = {
   /** 카드 번호. 예: "01" */
   no: string;
-  /** 지역 구분. 예: "강원 · 국내" */
-  area: string;
-  city: string;
-  summary: string;
-  /** 조건 적합 태그. 예: ["예산 적합", "시간 적합"] */
-  fits: string[];
-  /** 일행 취향별 반영 내용(다수 여행). 단독 여행이면 비운다. */
-  tastes?: ReactNode;
-  activities: string;
-  costPerPerson: string;
-  costTotal: string;
-  caution: string;
+  /** 시도. 예: "강원" */
+  sido: string;
+  /** 시군구. 예: "양양군" */
+  sigungu: string;
+  /** 지역 대표 이미지 경로. 없으면 대체 화면을 보여 준다. */
+  imageUrl?: string | null;
+  /** 지역 대표 태그. 앞의 2개만 보여 준다. */
+  tags: string[];
+  /** 추천 이유 한 줄 (AI 문구) */
+  reason: string;
+  /** 인원별 취향 반영 한 줄. 일행이 2명 이상일 때만 넣는다. */
+  taste?: string;
 };
 
-/** 추천 결과 카드. 비용은 항상 "추정" 칩과 함께 보인다. */
-export function RegionCard({ data }: { data: RegionCardData }) {
-  return (
-    <Card className="flex flex-col gap-3 p-6">
-      <div className="flex justify-between font-mono text-xs tracking-wide text-muted">
-        <span>{data.no}</span>
-        <span>{data.area}</span>
+/** selectable: 선택 가능, selected: 고른 카드, disabled: 다른 카드를 골라 비활성 */
+export type RegionCardStatus = "selectable" | "selected" | "disabled";
+
+type RegionCardProps = {
+  data: RegionCardData;
+  status?: RegionCardStatus;
+  /** 선택 요청을 보내는 중이면 true. 버튼을 잠가 중복 선택을 막는다. */
+  selecting?: boolean;
+  onSelect?: () => void;
+};
+
+// 지역 이미지 표시 및 로딩 실패 처리
+function RegionImage({ url, name }: { url?: string | null; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!url || failed) {
+    return (
+      <div className="flex aspect-[4/3] items-center justify-center rounded-control bg-surface text-xs text-muted">
+        {failed ? "이미지를 불러올 수 없어요." : "지역 이미지 준비 중"}
       </div>
-      <h3 className="text-4xl font-extrabold tracking-tight">{data.city}</h3>
-      <p className="text-base leading-normal">{data.summary}</p>
+    );
+  }
+
+  return (
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-control">
+      <Image
+        src={url}
+        alt={`${name} 대표 이미지`}
+        fill
+        unoptimized
+        sizes="240px"
+        className="object-cover"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+// 추천 지역 카드: 이미지, 지역명, 태그, 추천 이유, 취향 반영, 선택 버튼
+export function RegionCard({
+  data,
+  status = "selectable",
+  selecting = false,
+  onSelect,
+}: RegionCardProps) {
+  const isSelected = status === "selected";
+  const isDisabled = status === "disabled";
+
+  return (
+    <Card
+      className={cn(
+        "flex w-full flex-col gap-2.5 p-3",
+        isSelected && "ring-2 ring-primary",
+        isDisabled && "opacity-50",
+      )}
+    >
+      <RegionImage key={data.imageUrl ?? ""} url={data.imageUrl} name={data.sigungu} />
+
+      <p className="font-mono text-xs tracking-wide text-muted">
+        {data.no} · {data.sido} · {data.sigungu}
+      </p>
+      <h3 className="text-xl font-extrabold tracking-tight">{data.sigungu}</h3>
+
       <div className="flex flex-wrap gap-1.5">
-        {data.fits.map((fit) => (
-          <Chip key={fit} variant="primary">
-            {fit}
+        {data.tags.slice(0, 2).map((tag) => (
+          <Chip key={tag} variant="primary">
+            {tag}
           </Chip>
         ))}
       </div>
-      {data.tastes && (
-        <div className="rounded-control bg-surface px-3.5 py-2.5 text-[13.5px] leading-relaxed">
-          {data.tastes}
-        </div>
+
+      <p className="text-sm leading-normal">{data.reason}</p>
+
+      {data.taste && (
+        <p className="rounded-control bg-surface px-3 py-2 text-[13px] leading-relaxed">
+          <b className="text-primary">취향 반영</b> {data.taste}
+        </p>
       )}
-      <dl className="flex justify-between border-t border-line pt-3 text-sm">
-        <dt className="text-muted">활동</dt>
-        <dd className="font-bold">{data.activities}</dd>
-      </dl>
-      <div className="mt-auto border-t border-line pt-3 text-sm leading-relaxed">
-        <p className="text-muted">
-          예상 비용 <Chip variant="warning">추정</Chip>
-        </p>
-        <p>
-          <b className="text-[17px]">{data.costPerPerson}</b>{" "}
-          <span className="text-muted">1인</span>
-        </p>
-        <p>
-          <b className="text-[17px]">{data.costTotal}</b> <span className="text-muted">총액</span>
-        </p>
-        <p className="mt-1 text-[13px] text-muted">유의 · {data.caution}</p>
-      </div>
+
+      {isSelected ? (
+        <Chip variant="dark" className="mt-1 py-2 text-center">
+          선택됨 ✓
+        </Chip>
+      ) : (
+        <Button
+          fullWidth
+          className="mt-1"
+          disabled={isDisabled || selecting || !onSelect}
+          onClick={onSelect}
+        >
+          {selecting ? "선택 중..." : "선택"}
+        </Button>
+      )}
     </Card>
   );
 }
