@@ -1,11 +1,18 @@
-let accessToken: string | null = null;
+const ACCESS_TOKEN_KEY = "waymate_access_token";
 
+// sessionStorage: 새로고침에도 유지되고 탭을 닫으면 사라진다. localStorage보다 노출 기간이 짧다.
 export function setAccessToken(token: string | null) {
-  accessToken = token;
+  if (typeof window === "undefined") return;
+  if (token) {
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+  } else {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  }
 }
 
 export function getAccessToken() {
-  return accessToken;
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function authRequest(action: "signup" | "login", username: string, password: string) {
